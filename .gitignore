@@ -1,0 +1,10 @@
+cat > .gitignore << EOF
+dist/
+build/
+*.dmg
+*.spec
+__pycache__/
+.venv/
+*.pyc
+*.db
+EOF
