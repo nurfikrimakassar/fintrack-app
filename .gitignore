@@ -1,4 +1,3 @@
-cat > .gitignore << EOF
 dist/
 build/
 *.dmg
@@ -7,4 +6,4 @@ __pycache__/
 .venv/
 *.pyc
 *.db
-EOF
+packaging/
