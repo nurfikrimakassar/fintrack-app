@@ -1,0 +1,61 @@
+name: Build FinTrack EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'main.py'
+      - 'core/**'
+      - 'ui/**'
+      - 'requirements.txt'
+      - 'packaging/windows/**'
+      - '.github/workflows/build-exe.yml'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          python -m PyInstaller `
+            --noconfirm `
+            --clean `
+            --onefile `
+            --windowed `
+            --name FinTrack `
+            --distpath build_out/dist `
+            --workpath build_out/build `
+            --specpath build_out/spec `
+            --hidden-import matplotlib.backends.backend_qtagg `
+            --hidden-import PyQt6.sip `
+            --collect-data matplotlib `
+            --collect-all reportlab `
+            main.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinTrack-windows-exe
+          path: |
+            build_out/dist/FinTrack.exe
+            build_out/spec/FinTrack.spec
+          if-no-files-found: error
